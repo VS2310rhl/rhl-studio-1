@@ -1,0 +1,1138 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+<meta name="theme-color" content="#0b0e14">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="apple-mobile-web-app-title" content="RHL STUDIO">
+<meta name="application-name" content="RHL STUDIO">
+<title>RHL STUDIO — Robotic Heights Limited</title>
+<link id="apple-icon-link" rel="apple-touch-icon">
+<link id="favicon-link" rel="icon" type="image/png">
+<link id="manifest-link" rel="manifest">
+<style>
+  :root {
+    --bg: #0b0e14;
+    --surface: #131823;
+    --surface-2: #1a2130;
+    --border: #263044;
+    --accent: #38bdf8;
+    --accent-2: #6366f1;
+    --success: #10b981;
+    --warning: #f59e0b;
+    --text: #f1f5f9;
+    --muted: #94a3b8;
+  }
+  * { box-sizing: border-box; margin: 0; padding: 0; font-family: system-ui, -apple-system, Segoe UI, Roboto, sans-serif; -webkit-tap-highlight-color: transparent; }
+  body {
+    background: radial-gradient(circle at top right, #131b2e 0%, var(--bg) 55%);
+    color: var(--text);
+    min-height: 100vh;
+    overflow-x: hidden;
+  }
+
+  /* App Icon Badge */
+  .rhl-icon {
+    width: 48px; height: 48px;
+    border-radius: 12px;
+    background: linear-gradient(135deg, var(--accent), var(--accent-2));
+    display: inline-flex; align-items: center; justify-content: center;
+    font-weight: 900; letter-spacing: 1px; color: #fff; font-size: 16px;
+    box-shadow: 0 8px 20px rgba(56, 189, 248, 0.25);
+    flex-shrink: 0;
+  }
+  .rhl-icon.large { width: 76px; height: 76px; font-size: 24px; border-radius: 20px; margin-bottom: 16px; }
+
+  /* Splash & Top Bar Animation */
+  #splash-container {
+    position: fixed; inset: 0;
+    display: flex; flex-direction: column; align-items: center; justify-content: center;
+    background: var(--bg);
+    z-index: 100;
+    transition: all 0.9s cubic-bezier(0.22, 1, 0.36, 1);
+    text-align: center;
+    padding: 20px;
+  }
+  #splash-container.docked {
+    position: sticky; top: 0; inset: auto;
+    min-height: 76px;
+    flex-direction: row;
+    justify-content: space-between;
+    padding: 10px 24px;
+    background: rgba(19, 24, 35, 0.92);
+    backdrop-filter: blur(12px);
+    border-bottom: 1px solid var(--border);
+    z-index: 50;
+    flex-wrap: wrap;
+    gap: 10px;
+  }
+  .brand-group { display: flex; flex-direction: column; align-items: center; transition: all 0.9s ease; }
+  #splash-container.docked .brand-group { flex-direction: row; gap: 14px; text-align: left; }
+  #splash-container.docked .rhl-icon.large { width: 42px; height: 42px; font-size: 14px; border-radius: 10px; margin-bottom: 0; }
+  .company-title {
+    font-size: 2.2rem; font-weight: 800; letter-spacing: 3px;
+    background: linear-gradient(90deg, #fff, var(--accent));
+    -webkit-background-clip: text; -webkit-text-fill-color: transparent;
+    transition: font-size 0.9s ease;
+  }
+  #splash-container.docked .company-title { font-size: 1.1rem; letter-spacing: 1.2px; }
+  .tagline {
+    font-size: 0.95rem; letter-spacing: 4px; color: var(--muted); margin-top: 6px;
+    text-transform: uppercase; transition: font-size 0.9s ease;
+  }
+  #splash-container.docked .tagline { font-size: 0.68rem; letter-spacing: 2px; margin-top: 2px; }
+
+  .header-right { display: none; align-items: center; gap: 8px; flex-wrap: wrap; }
+  #splash-container.docked .header-right.logged-in { display: flex; }
+
+  /* Containers / Windows */
+  .screen { display: none; max-width: 1040px; margin: 32px auto; padding: 0 18px 80px; animation: fadeIn 0.35s ease; }
+  .screen.active { display: block; }
+  @keyframes fadeIn { from { opacity: 0; transform: translateY(10px); } to { opacity: 1; transform: translateY(0); } }
+
+  .card {
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: 16px;
+    padding: 24px;
+    box-shadow: 0 12px 32px rgba(0,0,0,0.35);
+  }
+  .login-card { max-width: 420px; margin: 48px auto; }
+
+  h2 { font-size: 1.35rem; margin-bottom: 6px; }
+  p.sub { color: var(--muted); font-size: 0.88rem; margin-bottom: 20px; }
+
+  label { display: block; font-size: 0.8rem; font-weight: 600; color: var(--muted); margin-bottom: 6px; letter-spacing: 0.5px; }
+  input, textarea, select {
+    width: 100%; padding: 12px 14px; border-radius: 10px;
+    background: var(--surface-2); border: 1px solid var(--border);
+    color: var(--text); font-size: 0.95rem; margin-bottom: 16px;
+    outline: none; transition: border 0.2s;
+  }
+  input:focus, textarea:focus { border-color: var(--accent); }
+  textarea { min-height: 95px; resize: vertical; }
+
+  .btn {
+    padding: 11px 18px; border-radius: 10px; border: none;
+    font-weight: 600; font-size: 0.9rem; cursor: pointer;
+    transition: transform 0.15s, opacity 0.2s;
+    display: inline-flex; align-items: center; justify-content: center; gap: 8px;
+  }
+  .btn:hover { opacity: 0.92; transform: translateY(-1px); }
+  .btn-primary { background: linear-gradient(135deg, var(--accent), var(--accent-2)); color: #fff; }
+  .btn-success { background: var(--success); color: #fff; }
+  .btn-warning { background: var(--warning); color: #0b0e14; }
+  .btn-ghost { background: var(--surface-2); color: var(--text); border: 1px solid var(--border); }
+  .btn-sm { padding: 7px 12px; font-size: 0.8rem; border-radius: 8px; }
+  .btn-block { width: 100%; }
+
+  /* Navigation Bars */
+  .bar-grid-2 { display: grid; grid-template-columns: repeat(auto-fit, minmax(260px, 1fr)); gap: 18px; margin-top: 20px; }
+  .bar-grid-3 { display: grid; grid-template-columns: repeat(auto-fit, minmax(220px, 1fr)); gap: 16px; margin-top: 20px; }
+  .nav-bar-card {
+    background: var(--surface); border: 1px solid var(--border);
+    border-radius: 16px; padding: 28px 24px; cursor: pointer;
+    transition: all 0.25s ease; position: relative; overflow: hidden;
+  }
+  .nav-bar-card:hover { border-color: var(--accent); transform: translateY(-3px); background: var(--surface-2); }
+  .nav-bar-num { font-size: 0.75rem; font-weight: 700; color: var(--accent); letter-spacing: 1px; margin-bottom: 6px; }
+  .nav-bar-title { font-size: 1.3rem; font-weight: 700; }
+  .nav-bar-desc { font-size: 0.85rem; color: var(--muted); margin-top: 8px; line-height: 1.45; }
+
+  /* Responsive Input Grid */
+  .comp-input-grid {
+    display: grid;
+    grid-template-columns: 2fr 1fr 2fr auto;
+    gap: 10px;
+    align-items: end;
+  }
+  @media (max-width: 680px) {
+    .comp-input-grid { grid-template-columns: 1fr; }
+  }
+
+  /* Tables */
+  .table-wrap { overflow-x: auto; }
+  table { width: 100%; border-collapse: collapse; margin: 14px 0; font-size: 0.88rem; }
+  th, td { border: 1px solid var(--border); padding: 10px 12px; text-align: left; }
+  th { background: var(--surface-2); color: var(--accent); font-weight: 600; }
+
+  /* Chapters */
+  .chapter-block {
+    background: var(--surface); border: 1px solid var(--border);
+    border-radius: 14px; padding: 20px; margin-bottom: 18px;
+  }
+  .chapter-title {
+    font-size: 1.08rem; font-weight: 700; color: var(--accent);
+    border-bottom: 1px solid var(--border); padding-bottom: 10px; margin-bottom: 16px;
+  }
+  .sub-section { margin-bottom: 16px; }
+  .sub-label { font-size: 0.9rem; font-weight: 600; color: #e2e8f0; margin-bottom: 8px; }
+  .img-preview-grid { display: flex; flex-wrap: wrap; gap: 12px; margin-top: 10px; }
+  .img-preview-grid img { max-height: 170px; border-radius: 8px; border: 1px solid var(--border); }
+
+  /* Cover Preview / Final Document */
+  .doc-sheet {
+    background: #ffffff; color: #0f172a;
+    padding: 40px 28px; border-radius: 12px;
+    box-shadow: 0 20px 50px rgba(0,0,0,0.5);
+  }
+  .doc-cover {
+    min-height: 360px; display: flex; flex-direction: column;
+    justify-content: center; align-items: center; text-align: center;
+    border-bottom: 2px solid #e2e8f0; margin-bottom: 32px; padding-bottom: 32px;
+  }
+  .doc-project-name { font-size: 2.5rem; font-weight: 800; color: #0f172a; line-height: 1.2; margin-bottom: 12px; }
+  .doc-engineer-name { font-size: 1.2rem; font-weight: 500; color: #475569; }
+  .doc-ch-title { font-size: 1.28rem; font-weight: 700; color: #0284c7; margin: 24px 0 10px; border-bottom: 1px solid #cbd5e1; padding-bottom: 4px; }
+  .doc-sub-title { font-size: 1.02rem; font-weight: 700; color: #1e293b; margin: 14px 0 6px; }
+  .doc-text { font-size: 0.95rem; line-height: 1.6; color: #334155; white-space: pre-wrap; margin-bottom: 10px; }
+  .doc-table { width: 100%; border-collapse: collapse; margin: 10px 0 16px; }
+  .doc-table th, .doc-table td { border: 1px solid #cbd5e1; padding: 8px 12px; color: #1e293b; background: #fff; }
+  .doc-table th { background: #f1f5f9; }
+  .doc-img { max-width: 100%; max-height: 320px; border-radius: 6px; margin: 8px 8px 8px 0; border: 1px solid #cbd5e1; }
+
+  .flex-between { display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 12px; }
+  .flex-end { display: flex; justify-content: flex-end; gap: 12px; margin-top: 24px; flex-wrap: wrap; }
+  .badge { padding: 4px 10px; border-radius: 999px; font-size: 0.74rem; font-weight: 700; }
+  .badge-ongoing { background: rgba(245, 158, 11, 0.15); color: var(--warning); }
+  .badge-completed { background: rgba(16, 185, 129, 0.15); color: var(--success); }
+
+  /* Modal */
+  .modal-backdrop {
+    position: fixed; inset: 0; background: rgba(0,0,0,0.78);
+    display: none; align-items: center; justify-content: center;
+    z-index: 200; padding: 16px; overflow-y: auto;
+  }
+  .modal-backdrop.open { display: flex; }
+  .modal-inner { max-width: 900px; width: 100%; max-height: 90vh; overflow-y: auto; }
+
+  /* Print Styles */
+  @media print {
+    body { background: #fff !important; color: #000 !important; }
+    #splash-container, .no-print, .btn { display: none !important; }
+    .screen { display: none !important; margin: 0 !important; padding: 0 !important; max-width: 100% !important; }
+    body.printing-components #screen-comp-print { display: block !important; }
+    body.printing-components #screen-comp-print .card { border: none !important; box-shadow: none !important; background: #fff !important; color: #000 !important; padding: 0 !important; }
+    body.printing-components th, body.printing-components td { border: 1px solid #000 !important; color: #000 !important; background: #fff !important; }
+    body.printing-pdf .modal-backdrop.open { position: static !important; background: #fff !important; padding: 0 !important; display: block !important; }
+    body.printing-pdf .modal-inner { max-height: none !important; overflow: visible !important; max-width: 100% !important; }
+    body.printing-pdf .doc-sheet { box-shadow: none !important; padding: 10px !important; }
+  }
+</style>
+</head>
+<body>
+
+<!-- Animated Splash / Top Header -->
+<div id="splash-container">
+  <div class="brand-group">
+    <div class="rhl-icon large">RHL</div>
+    <div>
+      <div class="company-title">ROBOTIC HEIGHTS LIMITED</div>
+      <div class="tagline">DREAM BEYOND DREAMS</div>
+    </div>
+  </div>
+  <div class="header-right" id="header-actions">
+    <span style="font-size:0.82rem; color:var(--accent); font-weight:700;">RHL STUDIO</span>
+    <button class="btn btn-primary btn-sm" id="install-app-btn" style="display:none;" onclick="triggerInstallApp()">+ Add to Home Screen</button>
+    <button class="btn btn-ghost btn-sm" onclick="openInstallHelp()">Install Guide</button>
+    <button class="btn btn-ghost btn-sm" onclick="goHome()">Dashboard</button>
+    <button class="btn btn-ghost btn-sm" onclick="exportBackup()">Sync Export</button>
+    <button class="btn btn-ghost btn-sm" onclick="importBackupTrigger()">Sync Import</button>
+    <input type="file" id="sync-file-input" accept=".json" style="display:none" onchange="importBackup(event)">
+    <button class="btn btn-ghost btn-sm" onclick="logout()">Logout</button>
+  </div>
+</div>
+
+<!-- Login Window -->
+<div id="screen-login" class="screen">
+  <div class="card login-card">
+    <div style="display:flex; align-items:center; gap:12px; margin-bottom:18px;">
+      <div class="rhl-icon">RHL</div>
+      <div>
+        <h2 style="margin:0;">RHL STUDIO</h2>
+        <span style="font-size:0.8rem; color:var(--muted);">Engineering Workspace Login</span>
+      </div>
+    </div>
+    <label>USER ID</label>
+    <input type="text" id="login-user" placeholder="Enter User ID">
+    <label>PASSWORD</label>
+    <input type="password" id="login-pass" placeholder="Enter Password" onkeydown="if(event.key==='Enter') handleLogin()">
+    <div id="login-error" style="color:#f87171; font-size:0.85rem; margin-bottom:12px; display:none;">Invalid User ID or Password.</div>
+    <button class="btn btn-primary btn-block" onclick="handleLogin()">Login to RHL STUDIO</button>
+  </div>
+</div>
+
+<!-- Main Dashboard (Phase 1: 2 Bars — Components & Project) -->
+<div id="screen-dashboard" class="screen">
+  <div class="flex-between" style="margin-bottom:12px;">
+    <div>
+      <h2>Welcome to RHL STUDIO</h2>
+      <p class="sub" style="margin-bottom:0;">Select a workspace module to continue.</p>
+    </div>
+  </div>
+  <div class="bar-grid-2">
+    <div class="nav-bar-card" onclick="openComponentsHub()">
+      <div class="nav-bar-num">01</div>
+      <div class="nav-bar-title">Components</div>
+      <div class="nav-bar-desc">Open Mechanical, Electrical, and Printable component windows.</div>
+    </div>
+    <div class="nav-bar-card" onclick="openProjectHub()">
+      <div class="nav-bar-num">02</div>
+      <div class="nav-bar-title">Project</div>
+      <div class="nav-bar-desc">Open New, Ongoing, and Completed project windows.</div>
+    </div>
+  </div>
+</div>
+
+<!-- ========================================================= -->
+<!-- PHASE 2A: COMPONENTS BIFURCATION HUB (Dedicated Window)     -->
+<!-- ========================================================= -->
+<div id="screen-components-hub" class="screen">
+  <div class="flex-between" style="margin-bottom:14px;">
+    <div>
+      <h2>Components</h2>
+      <p class="sub" style="margin-bottom:0;">Choose a category to open in its dedicated window.</p>
+    </div>
+    <button class="btn btn-ghost btn-sm" onclick="goHome()">← Back to Dashboard</button>
+  </div>
+
+  <div class="bar-grid-3">
+    <div class="nav-bar-card" onclick="openCompWindow('mech')">
+      <div class="nav-bar-num">01</div>
+      <div class="nav-bar-title">Mechanical</div>
+      <div class="nav-bar-desc">Add and manage mechanical parts, frames, and actuators.</div>
+    </div>
+    <div class="nav-bar-card" onclick="openCompWindow('elec')">
+      <div class="nav-bar-num">02</div>
+      <div class="nav-bar-title">Electrical</div>
+      <div class="nav-bar-desc">Add and manage controllers, drivers, sensors, and wiring.</div>
+    </div>
+    <div class="nav-bar-card" onclick="openCompWindow('print')">
+      <div class="nav-bar-num">03</div>
+      <div class="nav-bar-title">Printable</div>
+      <div class="nav-bar-desc">View both Mechanical & Electrical together and print.</div>
+    </div>
+  </div>
+</div>
+
+<!-- Dedicated Window: 1. Mechanical Components -->
+<div id="screen-comp-mech" class="screen">
+  <div class="flex-between" style="margin-bottom:18px;">
+    <div>
+      <h2>Mechanical Components</h2>
+      <p class="sub" style="margin-bottom:0;">Add frames, fasteners, actuators, bearings, and custom 3D printed parts.</p>
+    </div>
+    <button class="btn btn-ghost btn-sm" onclick="openComponentsHub()">← Back to Components</button>
+  </div>
+
+  <div class="card">
+    <div class="comp-input-grid">
+      <div><label>Component Name</label><input type="text" id="mech-name" placeholder="e.g., NEMA 17 Stepper Motor"></div>
+      <div><label>Quantity</label><input type="number" id="mech-qty" value="1" min="1"></div>
+      <div><label>Specification / Notes</label><input type="text" id="mech-spec" placeholder="e.g., 1.8 deg, 42x40mm"></div>
+      <button class="btn btn-primary" style="margin-bottom:16px;" onclick="addComponent('mechanical')">+ Add</button>
+    </div>
+    <div class="table-wrap">
+      <table>
+        <thead><tr><th>#</th><th>Component Name</th><th>Qty</th><th>Specification</th><th>Action</th></tr></thead>
+        <tbody id="mech-table-body"></tbody>
+      </table>
+    </div>
+  </div>
+</div>
+
+<!-- Dedicated Window: 2. Electrical Components -->
+<div id="screen-comp-elec" class="screen">
+  <div class="flex-between" style="margin-bottom:18px;">
+    <div>
+      <h2>Electrical Components</h2>
+      <p class="sub" style="margin-bottom:0;">Add microcontrollers, motor drivers, sensors, batteries, and wiring.</p>
+    </div>
+    <button class="btn btn-ghost btn-sm" onclick="openComponentsHub()">← Back to Components</button>
+  </div>
+
+  <div class="card">
+    <div class="comp-input-grid">
+      <div><label>Component Name</label><input type="text" id="elec-name" placeholder="e.g., ESP32-S3 DevKit"></div>
+      <div><label>Quantity</label><input type="number" id="elec-qty" value="1" min="1"></div>
+      <div><label>Specification / Notes</label><input type="text" id="elec-spec" placeholder="e.g., 3.3V Dual Core Wi-Fi/BLE"></div>
+      <button class="btn btn-primary" style="margin-bottom:16px;" onclick="addComponent('electrical')">+ Add</button>
+    </div>
+    <div class="table-wrap">
+      <table>
+        <thead><tr><th>#</th><th>Component Name</th><th>Qty</th><th>Specification</th><th>Action</th></tr></thead>
+        <tbody id="elec-table-body"></tbody>
+      </table>
+    </div>
+  </div>
+</div>
+
+<!-- Dedicated Window: 3. Printable Components -->
+<div id="screen-comp-print" class="screen">
+  <div class="flex-between no-print" style="margin-bottom:18px;">
+    <div>
+      <h2>Printable Component List</h2>
+      <p class="sub" style="margin-bottom:0;">Combined Mechanical & Electrical inventory ready for printing.</p>
+    </div>
+    <button class="btn btn-ghost btn-sm" onclick="openComponentsHub()">← Back to Components</button>
+  </div>
+
+  <div class="card">
+    <div style="margin-bottom:16px;">
+      <h2>ROBOTIC HEIGHTS LIMITED — Consolidated Component List</h2>
+      <p class="sub">Combined Mechanical & Electrical Bill of Materials</p>
+    </div>
+    <div class="table-wrap">
+      <table>
+        <thead><tr><th>#</th><th>Category</th><th>Component Name</th><th>Qty</th><th>Specification</th></tr></thead>
+        <tbody id="print-table-body"></tbody>
+      </table>
+    </div>
+    <div class="flex-end no-print">
+      <button class="btn btn-primary" onclick="printComponentsOnly()">🖨️ Print</button>
+    </div>
+  </div>
+</div>
+
+<!-- ========================================================= -->
+<!-- PHASE 2B: PROJECT BIFURCATION HUB (Dedicated Window)        -->
+<!-- ========================================================= -->
+<div id="screen-project-hub" class="screen">
+  <div class="flex-between" style="margin-bottom:14px;">
+    <div>
+      <h2>Project</h2>
+      <p class="sub" style="margin-bottom:0;">Select a project stage to open in its dedicated window.</p>
+    </div>
+    <button class="btn btn-ghost btn-sm" onclick="goHome()">← Back to Dashboard</button>
+  </div>
+
+  <div class="bar-grid-3">
+    <div class="nav-bar-card" onclick="openProjWindow('new')">
+      <div class="nav-bar-num">01</div>
+      <div class="nav-bar-title">New</div>
+      <div class="nav-bar-desc">Initialize a new project cover page and 8-chapter report.</div>
+    </div>
+    <div class="nav-bar-card" onclick="openProjWindow('ongoing')">
+      <div class="nav-bar-num">02</div>
+      <div class="nav-bar-title">Ongoing</div>
+      <div class="nav-bar-desc">Open and edit projects currently in progress.</div>
+    </div>
+    <div class="nav-bar-card" onclick="openProjWindow('completed')">
+      <div class="nav-bar-num">03</div>
+      <div class="nav-bar-title">Completed</div>
+      <div class="nav-bar-desc">View completed projects, export as PDF, and open in PDF viewer.</div>
+    </div>
+  </div>
+</div>
+
+<!-- Dedicated Window: 1. New Project (Cover Prompt + 8-Chapter Editor) -->
+<div id="screen-proj-new" class="screen">
+  <div class="flex-between" style="margin-bottom:18px;">
+    <div>
+      <h2 id="proj-editor-header-title">New Project</h2>
+      <p class="sub" style="margin-bottom:0;" id="proj-editor-header-sub">Create your project cover page and complete all 8 chapters.</p>
+    </div>
+    <button class="btn btn-ghost btn-sm" id="proj-editor-back-btn" onclick="openProjectHub()">← Back to Project</button>
+  </div>
+
+  <!-- Step 1: Cover Prompt for New Project -->
+  <div id="proj-cover-prompt" class="card" style="max-width:560px; margin:20px auto;">
+    <h2>Project Cover Details</h2>
+    <p class="sub">Enter the Project Title and Engineer Name to initialize the report.</p>
+    <label>PROJECT -</label>
+    <input type="text" id="init-project-name" placeholder="Enter Project Name">
+    <label>ENGINEER -</label>
+    <input type="text" id="init-engineer-name" placeholder="Enter Engineer Name">
+    <button class="btn btn-primary btn-block" onclick="startProjectEditor()">Continue to Project Format →</button>
+  </div>
+
+  <!-- Step 2: Full 8-Chapter Editor (Used for New & Editing Ongoing) -->
+  <div id="proj-editor-container" style="display:none;">
+    <div class="card" style="margin-bottom:20px; border-color:var(--accent);">
+      <div class="flex-between">
+        <div>
+          <span style="font-size:0.75rem; color:var(--accent); font-weight:700;">FINAL COVER PAGE PREVIEW</span>
+          <div id="editor-cover-proj" style="font-size:1.85rem; font-weight:800; margin-top:4px;"></div>
+          <div id="editor-cover-eng" style="font-size:1rem; color:var(--muted);"></div>
+        </div>
+        <button class="btn btn-ghost btn-sm" onclick="editCoverDetails()">Edit Cover Names</button>
+      </div>
+    </div>
+
+    <div id="chapters-form-mount"></div>
+
+    <div class="flex-end" id="editor-footer-actions"></div>
+  </div>
+</div>
+
+<!-- Dedicated Window: 2. Ongoing Projects -->
+<div id="screen-proj-ongoing" class="screen">
+  <div class="flex-between" style="margin-bottom:18px;">
+    <div>
+      <h2>Ongoing Projects</h2>
+      <p class="sub" style="margin-bottom:0;">Select any ongoing project to edit or mark as completed.</p>
+    </div>
+    <button class="btn btn-ghost btn-sm" onclick="openProjectHub()">← Back to Project</button>
+  </div>
+
+  <div class="card">
+    <div id="ongoing-items-mount"></div>
+  </div>
+</div>
+
+<!-- Dedicated Window: 3. Completed Projects -->
+<div id="screen-proj-completed" class="screen">
+  <div class="flex-between" style="margin-bottom:18px;">
+    <div>
+      <h2>Completed Projects</h2>
+      <p class="sub" style="margin-bottom:0;">Export completed reports to PDF format or open them in the PDF viewer.</p>
+    </div>
+    <button class="btn btn-ghost btn-sm" onclick="openProjectHub()">← Back to Project</button>
+  </div>
+
+  <div class="card">
+    <div id="completed-items-mount"></div>
+  </div>
+</div>
+
+<!-- Built-in PDF Viewer Modal -->
+<div id="pdf-viewer-modal" class="modal-backdrop">
+  <div class="modal-inner">
+    <div class="flex-between no-print" style="background:var(--surface); padding:14px 20px; border-radius:12px 12px 0 0; border:1px solid var(--border);">
+      <strong style="color:var(--accent);">RHL STUDIO — PDF Document Viewer</strong>
+      <div style="display:flex; gap:10px;">
+        <button class="btn btn-primary btn-sm" onclick="triggerPdfPrint()">Save / Download PDF</button>
+        <button class="btn btn-ghost btn-sm" onclick="closePdfViewer()">Close</button>
+      </div>
+    </div>
+    <div id="pdf-viewer-content" class="doc-sheet" style="border-radius:0 0 12px 12px;"></div>
+  </div>
+</div>
+
+<!-- Home Screen Install Guide Modal -->
+<div id="install-help-modal" class="modal-backdrop">
+  <div class="modal-inner" style="max-width:520px;">
+    <div class="card">
+      <div class="flex-between" style="margin-bottom:14px;">
+        <div style="display:flex; align-items:center; gap:10px;">
+          <div class="rhl-icon">RHL</div>
+          <h2 style="margin:0;">Add RHL STUDIO to Home Screen</h2>
+        </div>
+        <button class="btn btn-ghost btn-sm" onclick="closeInstallHelp()">✕</button>
+      </div>
+      <p class="sub">Install this app with the custom <strong>RHL</strong> icon on your device:</p>
+      <div style="background:var(--surface-2); padding:14px; border-radius:10px; margin-bottom:12px; border:1px solid var(--border);">
+        <strong style="color:var(--accent);">Android (Chrome):</strong>
+        <p style="font-size:0.88rem; color:var(--muted); margin-top:4px;">Tap the <strong>⋮ (Three Dots)</strong> menu at the top-right of Chrome → tap <strong>"Add to Home screen"</strong> or <strong>"Install app"</strong> → confirm <strong>RHL STUDIO</strong>.</p>
+      </div>
+      <div style="background:var(--surface-2); padding:14px; border-radius:10px; margin-bottom:12px; border:1px solid var(--border);">
+        <strong style="color:var(--accent);">iPhone / iPad (Safari):</strong>
+        <p style="font-size:0.88rem; color:var(--muted); margin-top:4px;">Tap the <strong>Share</strong> icon at the bottom of Safari → scroll down and tap <strong>"Add to Home Screen"</strong> → tap <strong>Add</strong>.</p>
+      </div>
+      <div style="background:var(--surface-2); padding:14px; border-radius:10px; border:1px solid var(--border);">
+        <strong style="color:var(--accent);">Desktop (Chrome / Edge):</strong>
+        <p style="font-size:0.88rem; color:var(--muted); margin-top:4px;">Click the <strong>Install icon</strong> in the browser address bar or open browser menu → <strong>Save and share → Install RHL STUDIO</strong>.</p>
+      </div>
+      <div class="flex-end">
+        <button class="btn btn-primary" onclick="closeInstallHelp()">Got It</button>
+      </div>
+    </div>
+  </div>
+</div>
+
+<script>
+  // Dynamically generate high-res RHL App Icon PNG & Web App Manifest for Home Screen installation
+  (function setupHomeScreenApp() {
+    const canvas = document.createElement("canvas");
+    canvas.width = 512;
+    canvas.height = 512;
+    const ctx = canvas.getContext("2d");
+
+    const grad = ctx.createLinearGradient(0, 0, 512, 512);
+    grad.addColorStop(0, "#38bdf8");
+    grad.addColorStop(1, "#6366f1");
+    ctx.fillStyle = grad;
+    ctx.beginPath();
+    ctx.roundRect(0, 0, 512, 512, 110);
+    ctx.fill();
+
+    ctx.fillStyle = "#ffffff";
+    ctx.font = "900 175px system-ui, -apple-system, sans-serif";
+    ctx.textAlign = "center";
+    ctx.textBaseline = "middle";
+    ctx.fillText("RHL", 256, 268);
+
+    const iconDataUrl = canvas.toDataURL("image/png");
+    document.getElementById("apple-icon-link").href = iconDataUrl;
+    document.getElementById("favicon-link").href = iconDataUrl;
+
+    const manifest = {
+      name: "RHL STUDIO",
+      short_name: "RHL STUDIO",
+      description: "ROBOTIC HEIGHTS LIMITED — DREAM BEYOND DREAMS",
+      start_url: window.location.href,
+      display: "standalone",
+      background_color: "#0b0e14",
+      theme_color: "#0b0e14",
+      icons: [
+        { src: iconDataUrl, sizes: "192x192", type: "image/png" },
+        { src: iconDataUrl, sizes: "512x512", type: "image/png" }
+      ]
+    };
+    const manifestBlob = new Blob([JSON.stringify(manifest)], { type: "application/manifest+json" });
+    document.getElementById("manifest-link").href = URL.createObjectURL(manifestBlob);
+  })();
+
+  let deferredInstallPrompt = null;
+  window.addEventListener("beforeinstallprompt", (e) => {
+    e.preventDefault();
+    deferredInstallPrompt = e;
+    const btn = document.getElementById("install-app-btn");
+    if (btn) btn.style.display = "inline-flex";
+  });
+
+  function triggerInstallApp() {
+    if (deferredInstallPrompt) {
+      deferredInstallPrompt.prompt();
+      deferredInstallPrompt.userChoice.then(() => {
+        deferredInstallPrompt = null;
+        document.getElementById("install-app-btn").style.display = "none";
+      });
+    } else {
+      openInstallHelp();
+    }
+  }
+
+  function openInstallHelp() {
+    document.getElementById("install-help-modal").classList.add("open");
+  }
+  function closeInstallHelp() {
+    document.getElementById("install-help-modal").classList.remove("open");
+  }
+
+  const AUTH_USER = "Robohigh";
+  const AUTH_PASS = "RHL@123";
+
+  let state = {
+    components: { mechanical: [], electrical: [] },
+    projects: []
+  };
+
+  let activeProjectDraft = null;
+
+  function loadState() {
+    try {
+      const saved = localStorage.getItem("RHL_STUDIO_DATA_V1");
+      if (saved) state = JSON.parse(saved);
+    } catch (e) {}
+  }
+  function saveState() {
+    try {
+      localStorage.setItem("RHL_STUDIO_DATA_V1", JSON.stringify(state));
+    } catch (e) {
+      alert("Storage limit reached (try smaller images).");
+    }
+  }
+
+  window.addEventListener("DOMContentLoaded", () => {
+    loadState();
+    setTimeout(() => {
+      document.getElementById("splash-container").classList.add("docked");
+      if (sessionStorage.getItem("RHL_LOGGED_IN") === "true") {
+        showLoggedInDashboard();
+      } else {
+        document.getElementById("screen-login").classList.add("active");
+      }
+    }, 1600);
+  });
+
+  function handleLogin() {
+    const u = document.getElementById("login-user").value.trim();
+    const p = document.getElementById("login-pass").value.trim();
+    if (u === AUTH_USER && p === AUTH_PASS) {
+      sessionStorage.setItem("RHL_LOGGED_IN", "true");
+      document.getElementById("login-error").style.display = "none";
+      showLoggedInDashboard();
+    } else {
+      document.getElementById("login-error").style.display = "block";
+    }
+  }
+
+  function showLoggedInDashboard() {
+    document.getElementById("header-actions").classList.add("logged-in");
+    goHome();
+  }
+
+  function logout() {
+    sessionStorage.removeItem("RHL_LOGGED_IN");
+    document.getElementById("header-actions").classList.remove("logged-in");
+    showScreen("screen-login");
+  }
+
+  function showScreen(screenId) {
+    document.querySelectorAll(".screen").forEach(s => s.classList.remove("active"));
+    document.getElementById(screenId).classList.add("active");
+    window.scrollTo({ top: 0, behavior: "smooth" });
+  }
+
+  function goHome() {
+    showScreen("screen-dashboard");
+  }
+
+  // =========================================================
+  // COMPONENTS NAVIGATION (Bifurcation Hub -> Dedicated Windows)
+  // =========================================================
+  function openComponentsHub() {
+    showScreen("screen-components-hub");
+  }
+
+  function openCompWindow(type) {
+    renderComponents();
+    if (type === "mech") showScreen("screen-comp-mech");
+    else if (type === "elec") showScreen("screen-comp-elec");
+    else if (type === "print") showScreen("screen-comp-print");
+  }
+
+  function addComponent(type) {
+    const prefix = type === "mechanical" ? "mech" : "elec";
+    const name = document.getElementById(prefix + "-name").value.trim();
+    const qty = document.getElementById(prefix + "-qty").value || 1;
+    const spec = document.getElementById(prefix + "-spec").value.trim();
+    if (!name) return;
+    state.components[type].push({ id: Date.now(), name, qty, spec });
+    document.getElementById(prefix + "-name").value = "";
+    document.getElementById(prefix + "-spec").value = "";
+    saveState();
+    renderComponents();
+  }
+
+  function deleteComponent(type, id) {
+    state.components[type] = state.components[type].filter(c => c.id !== id);
+    saveState();
+    renderComponents();
+  }
+
+  function renderComponents() {
+    const mechBody = document.getElementById("mech-table-body");
+    const elecBody = document.getElementById("elec-table-body");
+    const printBody = document.getElementById("print-table-body");
+
+    mechBody.innerHTML = state.components.mechanical.map((c, i) =>
+      `<tr><td>${i+1}</td><td>${esc(c.name)}</td><td>${esc(c.qty)}</td><td>${esc(c.spec)}</td><td><button class="btn btn-ghost btn-sm" onclick="deleteComponent('mechanical', ${c.id})">Remove</button></td></tr>`
+    ).join("") || `<tr><td colspan="5" style="color:var(--muted); text-align:center;">No mechanical components added yet.</td></tr>`;
+
+    elecBody.innerHTML = state.components.electrical.map((c, i) =>
+      `<tr><td>${i+1}</td><td>${esc(c.name)}</td><td>${esc(c.qty)}</td><td>${esc(c.spec)}</td><td><button class="btn btn-ghost btn-sm" onclick="deleteComponent('electrical', ${c.id})">Remove</button></td></tr>`
+    ).join("") || `<tr><td colspan="5" style="color:var(--muted); text-align:center;">No electrical components added yet.</td></tr>`;
+
+    const all = [
+      ...state.components.mechanical.map(c => ({ ...c, cat: "Mechanical" })),
+      ...state.components.electrical.map(c => ({ ...c, cat: "Electrical" }))
+    ];
+    printBody.innerHTML = all.map((c, i) =>
+      `<tr><td>${i+1}</td><td>${c.cat}</td><td>${esc(c.name)}</td><td>${esc(c.qty)}</td><td>${esc(c.spec)}</td></tr>`
+    ).join("") || `<tr><td colspan="5" style="color:var(--muted); text-align:center;">No components available to print.</td></tr>`;
+  }
+
+  function printComponentsOnly() {
+    document.body.classList.add("printing-components");
+    window.print();
+    setTimeout(() => document.body.classList.remove("printing-components"), 500);
+  }
+
+  // =========================================================
+  // PROJECT NAVIGATION (Bifurcation Hub -> Dedicated Windows)
+  // =========================================================
+  const CHAPTER_SCHEMA = [
+    {
+      ch: "Chapter 1: Introduction",
+      subs: [
+        { id: "1.1", title: "1.1 Background & Motivation", type: "text" },
+        { id: "1.2", title: "1.2 Problem Statement", type: "text" },
+        { id: "1.3", title: "1.3 Objectives", type: "text" },
+        { id: "1.4", title: "1.4 Scope of the Project", type: "text" }
+      ]
+    },
+    {
+      ch: "Chapter 2: Hardware Components & Specifications",
+      subs: [
+        { id: "2.1", title: "2.1 Component List Table", type: "table" },
+        { id: "2.2", title: "2.2 Mechanical Frame & Actuators", type: "image-only" },
+        { id: "2.3", title: "2.3 Controller, Drivers, Sensors & Audio Modules", type: "text" },
+        { id: "2.4", title: "2.4 Power Supply & Wiring Materials", type: "text" }
+      ]
+    },
+    {
+      ch: "Chapter 3: System Design & Architecture",
+      subs: [
+        { id: "3.1", title: "3.1 System Block Diagram", type: "text" },
+        { id: "3.2", title: "3.2 Power Distribution & Grounding Design", type: "text" },
+        { id: "3.3", title: "3.3 Circuit Diagram & Pin Mapping Table", type: "image-only" }
+      ]
+    },
+    {
+      ch: "Chapter 4: Software Design & Control Logic",
+      subs: [
+        { id: "4.1", title: "4.1 Development Environment & Libraries", type: "text" },
+        { id: "4.2", title: "4.2 Program Flowchart / Algorithm", type: "image-only" },
+        { id: "4.3", title: "4.3 Control & Sensor Handling Logic", type: "text" }
+      ]
+    },
+    {
+      ch: "Chapter 5: Assembly, Testing & Results",
+      subs: [
+        { id: "5.1", title: "5.1 Hardware Assembly & Wiring Notes", type: "text" },
+        { id: "5.2", title: "5.2 Test Cases & Measured Results Table", type: "table" },
+        { id: "5.3", title: "5.3 Issues Faced & Fixes Applied", type: "text" }
+      ]
+    },
+    {
+      ch: "Chapter 6: Conclusion & Future Scope",
+      subs: [
+        { id: "6.1", title: "6.1 Summary of Achievements & Limitations", type: "text" },
+        { id: "6.2", title: "6.2 Planned Upgrades", type: "text" }
+      ]
+    },
+    {
+      ch: "Chapter 7: References",
+      subs: [
+        { id: "7", title: "Datasheets, Libraries & Technical Guides", type: "text" }
+      ]
+    },
+    {
+      ch: "Chapter 8: Appendix",
+      subs: [
+        { id: "8", title: "Source Code, Build Photos & Wiring Diagrams", type: "both" }
+      ]
+    }
+  ];
+
+  function openProjectHub() {
+    showScreen("screen-project-hub");
+  }
+
+  function openProjWindow(type) {
+    if (type === "new") {
+      activeProjectDraft = null;
+      document.getElementById("proj-editor-header-title").textContent = "New Project";
+      document.getElementById("proj-editor-header-sub").textContent = "Create your project cover page and complete all 8 chapters.";
+      document.getElementById("proj-editor-back-btn").textContent = "← Back to Project";
+      document.getElementById("proj-editor-back-btn").onclick = openProjectHub;
+
+      document.getElementById("init-project-name").value = "";
+      document.getElementById("init-engineer-name").value = "";
+      document.getElementById("proj-cover-prompt").style.display = "block";
+      document.getElementById("proj-editor-container").style.display = "none";
+      showScreen("screen-proj-new");
+    } else if (type === "ongoing") {
+      renderProjectLists();
+      showScreen("screen-proj-ongoing");
+    } else if (type === "completed") {
+      renderProjectLists();
+      showScreen("screen-proj-completed");
+    }
+  }
+
+  function startProjectEditor() {
+    const projName = document.getElementById("init-project-name").value.trim();
+    const engName = document.getElementById("init-engineer-name").value.trim();
+    if (!projName || !engName) {
+      alert("Please enter both PROJECT and ENGINEER names.");
+      return;
+    }
+    activeProjectDraft = {
+      id: Date.now(),
+      projectName: projName,
+      engineerName: engName,
+      status: "new",
+      sections: {},
+      images: {},
+      tables: {
+        "2.1": [["Component", "Model / Rating", "Qty"]],
+        "5.2": [["Test Case", "Expected Result", "Measured Result"]]
+      }
+    };
+    openEditorUI(false);
+  }
+
+  function editCoverDetails() {
+    const newProj = prompt("PROJECT -", activeProjectDraft.projectName);
+    if (newProj !== null && newProj.trim()) activeProjectDraft.projectName = newProj.trim();
+    const newEng = prompt("ENGINEER -", activeProjectDraft.engineerName);
+    if (newEng !== null && newEng.trim()) activeProjectDraft.engineerName = newEng.trim();
+    document.getElementById("editor-cover-proj").textContent = activeProjectDraft.projectName;
+    document.getElementById("editor-cover-eng").textContent = activeProjectDraft.engineerName;
+  }
+
+  function openEditorUI(isOngoingEdit) {
+    showScreen("screen-proj-new");
+    document.getElementById("proj-cover-prompt").style.display = "none";
+    document.getElementById("proj-editor-container").style.display = "block";
+
+    if (isOngoingEdit) {
+      document.getElementById("proj-editor-header-title").textContent = "Edit Ongoing Project";
+      document.getElementById("proj-editor-header-sub").textContent = "Update project details or mark the project as completed.";
+      document.getElementById("proj-editor-back-btn").textContent = "← Back to Ongoing";
+      document.getElementById("proj-editor-back-btn").onclick = () => openProjWindow("ongoing");
+    }
+
+    document.getElementById("editor-cover-proj").textContent = activeProjectDraft.projectName;
+    document.getElementById("editor-cover-eng").textContent = activeProjectDraft.engineerName;
+
+    const mount = document.getElementById("chapters-form-mount");
+    mount.innerHTML = CHAPTER_SCHEMA.map(c => {
+      const subsHtml = c.subs.map(s => {
+        if (s.type === "image-only") {
+          return `
+            <div class="sub-section">
+              <div class="sub-label">${s.title} <span style="color:var(--accent); font-size:0.78rem;">(Image Upload Only)</span></div>
+              <input type="file" accept="image/*" multiple onchange="handleImageUpload(event, '${s.id}')">
+              <div class="img-preview-grid" id="preview-${s.id}"></div>
+            </div>`;
+        } else if (s.type === "both") {
+          return `
+            <div class="sub-section">
+              <div class="sub-label">${s.title} <span style="color:var(--accent); font-size:0.78rem;">(Text & Image Upload)</span></div>
+              <textarea id="sec-text-${s.id}" placeholder="Enter source code, notes, or technical details..." oninput="activeProjectDraft.sections['${s.id}']=this.value">${esc(activeProjectDraft.sections[s.id] || "")}</textarea>
+              <input type="file" accept="image/*" multiple onchange="handleImageUpload(event, '${s.id}')">
+              <div class="img-preview-grid" id="preview-${s.id}"></div>
+            </div>`;
+        } else if (s.type === "table") {
+          return `
+            <div class="sub-section">
+              <div class="sub-label">${s.title}</div>
+              <div class="table-wrap" id="table-editor-${s.id}"></div>
+              <button class="btn btn-ghost btn-sm" onclick="addTableRow('${s.id}')">+ Add Row</button>
+            </div>`;
+        } else {
+          return `
+            <div class="sub-section">
+              <div class="sub-label">${s.title}</div>
+              <textarea id="sec-text-${s.id}" placeholder="Enter details for ${s.title}..." oninput="activeProjectDraft.sections['${s.id}']=this.value">${esc(activeProjectDraft.sections[s.id] || "")}</textarea>
+            </div>`;
+        }
+      }).join("");
+      return `<div class="chapter-block"><div class="chapter-title">${c.ch}</div>${subsHtml}</div>`;
+    }).join("");
+
+    ["2.2", "3.3", "4.2", "8"].forEach(id => renderImagePreviews(id));
+    ["2.1", "5.2"].forEach(id => renderTableEditor(id));
+
+    const footer = document.getElementById("editor-footer-actions");
+    if (isOngoingEdit) {
+      footer.innerHTML = `
+        <button class="btn btn-ghost" onclick="saveProjectAs('ongoing')">Save Changes</button>
+        <button class="btn btn-success" onclick="saveProjectAs('completed')">✓ Completed</button>
+      `;
+    } else {
+      footer.innerHTML = `
+        <button class="btn btn-warning" onclick="saveProjectAs('ongoing')">Ongoing</button>
+        <button class="btn btn-success" onclick="saveProjectAs('completed')">✓ Completed</button>
+      `;
+    }
+  }
+
+  function handleImageUpload(event, secId) {
+    const files = Array.from(event.target.files);
+    if (!activeProjectDraft.images[secId]) activeProjectDraft.images[secId] = [];
+    files.forEach(file => {
+      const reader = new FileReader();
+      reader.onload = e => {
+        activeProjectDraft.images[secId].push(e.target.result);
+        renderImagePreviews(secId);
+      };
+      reader.readAsDataURL(file);
+    });
+  }
+
+  function renderImagePreviews(secId) {
+    const container = document.getElementById("preview-" + secId);
+    if (!container) return;
+    const imgs = activeProjectDraft.images[secId] || [];
+    container.innerHTML = imgs.map((src, idx) =>
+      `<div style="position:relative;">
+        <img src="${src}">
+        <button class="btn btn-ghost btn-sm" style="position:absolute; top:4px; right:4px; background:rgba(0,0,0,0.7);" onclick="removeImage('${secId}', ${idx})">✕</button>
+      </div>`
+    ).join("");
+  }
+
+  function removeImage(secId, idx) {
+    activeProjectDraft.images[secId].splice(idx, 1);
+    renderImagePreviews(secId);
+  }
+
+  function renderTableEditor(secId) {
+    const mount = document.getElementById("table-editor-" + secId);
+    if (!mount) return;
+    const rows = activeProjectDraft.tables[secId] || [];
+    mount.innerHTML = `<table>
+      <thead><tr>${rows[0].map(h => `<th>${esc(h)}</th>`).join("")}<th>Action</th></tr></thead>
+      <tbody>
+        ${rows.slice(1).map((r, rIdx) => `
+          <tr>
+            ${r.map((cell, cIdx) => `<td><input style="margin:0; min-width:110px;" value="${esc(cell)}" oninput="activeProjectDraft.tables['${secId}'][${rIdx+1}][${cIdx}]=this.value"></td>`).join("")}
+            <td><button class="btn btn-ghost btn-sm" onclick="removeTableRow('${secId}', ${rIdx+1})">✕</button></td>
+          </tr>
+        `).join("")}
+      </tbody>
+    </table>`;
+  }
+
+  function addTableRow(secId) {
+    const cols = activeProjectDraft.tables[secId][0].length;
+    activeProjectDraft.tables[secId].push(new Array(cols).fill(""));
+    renderTableEditor(secId);
+  }
+
+  function removeTableRow(secId, rowIdx) {
+    activeProjectDraft.tables[secId].splice(rowIdx, 1);
+    renderTableEditor(secId);
+  }
+
+  function saveProjectAs(targetStatus) {
+    activeProjectDraft.status = targetStatus;
+    activeProjectDraft.updatedAt = new Date().toLocaleDateString();
+    const existingIdx = state.projects.findIndex(p => p.id === activeProjectDraft.id);
+    if (existingIdx >= 0) {
+      state.projects[existingIdx] = activeProjectDraft;
+    } else {
+      state.projects.push(activeProjectDraft);
+    }
+    saveState();
+    openProjWindow(targetStatus);
+  }
+
+  function renderProjectLists() {
+    const ongoing = state.projects.filter(p => p.status === "ongoing");
+    const completed = state.projects.filter(p => p.status === "completed");
+
+    document.getElementById("ongoing-items-mount").innerHTML = ongoing.map(p => `
+      <div class="card" style="margin-bottom:12px; background:var(--surface-2);">
+        <div class="flex-between">
+          <div>
+            <span class="badge badge-ongoing">ONGOING</span>
+            <h3 style="margin-top:6px;">${esc(p.projectName)}</h3>
+            <span style="color:var(--muted); font-size:0.85rem;">${esc(p.engineerName)} • Updated ${p.updatedAt || ""}</span>
+          </div>
+          <div style="display:flex; gap:10px;">
+            <button class="btn btn-primary btn-sm" onclick="editOngoingProject(${p.id})">Edit Project</button>
+          </div>
+        </div>
+      </div>
+    `).join("") || `<p style="color:var(--muted);">No ongoing projects yet.</p>`;
+
+    document.getElementById("completed-items-mount").innerHTML = completed.map(p => `
+      <div class="card" style="margin-bottom:12px; background:var(--surface-2);">
+        <div class="flex-between">
+          <div>
+            <span class="badge badge-completed">COMPLETED</span>
+            <h3 style="margin-top:6px;">${esc(p.projectName)}</h3>
+            <span style="color:var(--muted); font-size:0.85rem;">${esc(p.engineerName)} • Completed ${p.updatedAt || ""}</span>
+          </div>
+          <div style="display:flex; gap:10px; flex-wrap:wrap;">
+            <button class="btn btn-ghost btn-sm" onclick="openPdfViewer(${p.id})">Open in PDF Viewer</button>
+            <button class="btn btn-primary btn-sm" onclick="openPdfViewer(${p.id}, true)">Export PDF</button>
+          </div>
+        </div>
+      </div>
+    `).join("") || `<p style="color:var(--muted);">No completed projects yet.</p>`;
+  }
+
+  function editOngoingProject(id) {
+    const proj = state.projects.find(p => p.id === id);
+    if (!proj) return;
+    activeProjectDraft = JSON.parse(JSON.stringify(proj));
+    openEditorUI(true);
+  }
+
+  function openPdfViewer(id, autoPrint = false) {
+    const proj = state.projects.find(p => p.id === id);
+    if (!proj) return;
+
+    const chaptersHtml = CHAPTER_SCHEMA.map(c => {
+      const subsHtml = c.subs.map(s => {
+        if (s.type === "image-only") {
+          const imgs = (proj.images[s.id] || []).map(src => `<img class="doc-img" src="${src}">`).join("");
+          return `<div class="doc-sub-title">${s.title}</div>${imgs || '<div class="doc-text"><em>No image uploaded.</em></div>'}`;
+        } else if (s.type === "both") {
+          const txt = esc(proj.sections[s.id] || "");
+          const imgs = (proj.images[s.id] || []).map(src => `<img class="doc-img" src="${src}">`).join("");
+          return `<div class="doc-sub-title">${s.title}</div><div class="doc-text">${txt}</div>${imgs}`;
+        } else if (s.type === "table") {
+          const rows = proj.tables[s.id] || [];
+          const tbl = rows.length > 1 ? `<table class="doc-table"><thead><tr>${rows[0].map(h=>`<th>${esc(h)}</th>`).join("")}</tr></thead><tbody>${rows.slice(1).map(r=>`<tr>${r.map(cell=>`<td>${esc(cell)}</td>`).join("")}</tr>`).join("")}</tbody></table>` : '<div class="doc-text"><em>No entries recorded.</em></div>';
+          return `<div class="doc-sub-title">${s.title}</div>${tbl}`;
+        } else {
+          return `<div class="doc-sub-title">${s.title}</div><div class="doc-text">${esc(proj.sections[s.id] || "—")}</div>`;
+        }
+      }).join("");
+      return `<div class="doc-ch-title">${c.ch}</div>${subsHtml}`;
+    }).join("");
+
+    document.getElementById("pdf-viewer-content").innerHTML = `
+      <div class="doc-cover">
+        <div class="doc-project-name">${esc(proj.projectName)}</div>
+        <div class="doc-engineer-name">${esc(proj.engineerName)}</div>
+      </div>
+      ${chaptersHtml}
+    `;
+
+    document.getElementById("pdf-viewer-modal").classList.add("open");
+    if (autoPrint) {
+      setTimeout(() => triggerPdfPrint(), 300);
+    }
+  }
+
+  function closePdfViewer() {
+    document.getElementById("pdf-viewer-modal").classList.remove("open");
+  }
+
+  function triggerPdfPrint() {
+    document.body.classList.add("printing-pdf");
+    window.print();
+    setTimeout(() => document.body.classList.remove("printing-pdf"), 500);
+  }
+
+  function exportBackup() {
+    const blob = new Blob([JSON.stringify(state, null, 2)], { type: "application/json" });
+    const url = URL.createObjectURL(blob);
+    const a = document.createElement("a");
+    a.href = url;
+    a.download = "RHL_STUDIO_SyncData.json";
+    a.click();
+    URL.revokeObjectURL(url);
+  }
+
+  function importBackupTrigger() {
+    document.getElementById("sync-file-input").click();
+  }
+
+  function importBackup(event) {
+    const file = event.target.files[0];
+    if (!file) return;
+    const reader = new FileReader();
+    reader.onload = e => {
+      try {
+        const parsed = JSON.parse(e.target.result);
+        if (parsed.components && parsed.projects) {
+          state = parsed;
+          saveState();
+          alert("Workspace data synced successfully!");
+          goHome();
+        }
+      } catch (err) {
+        alert("Invalid sync file.");
+      }
+    };
+    reader.readAsText(file);
+  }
+
+  function esc(str) {
+    return String(str ?? "").replace(/[&<>"']/g, m => ({ "&":"&amp;", "<":"&lt;", ">":"&gt;", '"':"&quot;", "'":"&#39;" }[m]));
+  }
+</script>
+</body>
+</html>
